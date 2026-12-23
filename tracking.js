@@ -9,18 +9,17 @@
    Chat       ProfitFlo widget 6a23a991e53da97e71ee22c1 ("Master DJ AI")
 
    Events sent:
-     check_date_click   any click on a Check My Date / Check the Prices CTA
+     check_date_click   any click on a Check Your Date / Check the Prices CTA
      phone_click        any click-to-call
-   The inquiry form is a ProfitFlo iframe, so a real submission can't be seen
-   from this page. Corporate conversions belong on the form's own success
-   step in ProfitFlo, not on a button click here.
+     generate_lead      the date checker (Sounds HQ) was sent, with a Meta Lead that
+                        carries the same event id as the server's, so Meta counts it once
 */
 
 window.dataLayer = window.dataLayer || [];
 function gtag(){ dataLayer.push(arguments); }
 gtag('js', new Date());
 
-var SDJ_LINKER = { 'domains': ['corporate.soundsdjevents.com', 'soundsdjevents.com', 'weddings.soundsdjevents.com'] };
+var SDJ_LINKER = { 'domains': ['corporate.soundsdjevents.com', 'soundsdjevents.com', 'weddings.soundsdjevents.com', 'soundshq.ca'] };
 gtag('config', 'G-7EG50CWDVF', { 'linker': SDJ_LINKER });
 gtag('config', 'AW-972541419', { 'linker': SDJ_LINKER });
 
@@ -81,3 +80,11 @@ document.addEventListener('click', function(e){
     if (window.fbq) fbq('trackCustom', 'PhoneClick', { page_name: 'corporate' });
   }
 }, true);
+
+/* The date checker was sent. A test (an example.com address) is not counted. */
+addEventListener('sounds-inquiry', function(ev){
+  var d = ev.detail || {};
+  if (/@example\.(com|org|net)$/i.test(d.email || '')) return;
+  gtag('event', 'generate_lead', { 'page_name': 'corporate', 'method': 'date_checker' });
+  if (window.fbq) fbq('track', 'Lead', { content_name: 'Corporate inquiry' }, d.eventId ? { eventID: d.eventId } : {});
+});
